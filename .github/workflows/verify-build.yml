@@ -1,0 +1,48 @@
+name: Verifikasi build Godot mandiri
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Periksa kelengkapan build yang ter-commit di repo
+        run: |
+          python3 - <<'PY'
+          import os, re, struct
+          required = [
+              ".nojekyll", "index.html", "index.js", "index.wasm", "index.pck",
+              "index.audio.worklet.js", "index.service.worker.js",
+              "index.offline.html", "index.manifest.json", "index.png",
+              "index.icon.png", "index.apple-touch-icon.png",
+          ]
+          for name in required:
+              size = os.path.getsize(name)
+              print(name, size)
+              assert size > 0 or name == ".nojekyll", name
+          html = open("index.html", "rb").read()
+          assert b"Monster Researcher RPG" in html
+          for name in ("index.wasm", "index.pck"):
+              pattern = rb'"' + re.escape(name.encode()) + rb'":\s*(\d+)'
+              expected = int(re.search(pattern, html).group(1))
+              actual = os.path.getsize(name)
+              print(name, "expected", expected, "actual", actual)
+              assert actual == expected, name
+          assert open("index.wasm", "rb").read(4) == b"\x00asm"
+          magic, pack, major, minor, patch = struct.unpack(
+              "<5I", open("index.pck", "rb").read(20))
+          print("pck", hex(magic), pack, major, minor, patch)
+          assert magic == 0x43504447
+          for name in ("index.html", "index.js", "index.service.worker.js",
+                       "index.manifest.json"):
+              data = open(name, "rb").read().lower()
+              assert b"vercel.app" not in data, name
+          print("Build lengkap dan mandiri: OK")
+          PY
