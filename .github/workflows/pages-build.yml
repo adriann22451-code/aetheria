@@ -14,7 +14,7 @@ jobs:
       - name: Ambil build godot dan lengkapi berkas engine
         run: |
           python3 - <<'PY'
-          import json, os, re, struct, subprocess, zipfile, zlib
+          import json, os, re, struct, subprocess, zipfile
           base = "https://monster-researcher.vercel.app/godot"
           for name in ("index.html", "index.pck"):
               subprocess.run(["curl", "-fL", "-o", name, base + "/" + name], check=True)
@@ -59,16 +59,10 @@ jobs:
                   print(dst, len(data))
           print("wasm size", os.path.getsize("index.wasm"), "expected", expected_wasm)
           assert os.path.getsize("index.wasm") == expected_wasm
-          def png(path, w, h, rgb):
-              raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
-              def chunk(kind, data):
-                  c = kind + data
-                  return struct.pack(">I", len(data)) + c + struct.pack(">I", zlib.crc32(c) & 0xffffffff)
-              ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
-              open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
-          png("index.png", 512, 512, (18, 38, 28))
-          png("index.icon.png", 512, 512, (18, 38, 28))
-          png("index.apple-touch-icon.png", 180, 180, (18, 38, 28))
+          icon = "https://monster-researcher.vercel.app/assets/icons/pwa-512.png"
+          for dst in ("index.png", "index.icon.png", "index.apple-touch-icon.png"):
+              subprocess.run(["curl", "-fL", "-o", dst, icon], check=True)
+              print(dst, os.path.getsize(dst))
           manifest = {"name": "Monster Researcher RPG", "short_name": "Monster Researcher RPG", "description": "", "start_url": "./index.html", "display": "standalone", "orientation": "any", "background_color": "#000000", "theme_color": "#000000", "icons": [{"src": "index.icon.png", "sizes": "512x512", "type": "image/png"}]}
           open("index.manifest.json", "w").write(json.dumps(manifest, indent=2))
           open(".nojekyll", "w").write("")
