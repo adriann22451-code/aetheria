@@ -1,0 +1,17 @@
+{
+  "name": "Monster Researcher RPG",
+  "short_name": "Monster Researcher RPG",
+  "description": "",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "index.icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
