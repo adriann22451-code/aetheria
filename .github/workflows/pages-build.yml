@@ -59,10 +59,19 @@ jobs:
                   print(dst, len(data))
           print("wasm size", os.path.getsize("index.wasm"), "expected", expected_wasm)
           assert os.path.getsize("index.wasm") == expected_wasm
-          icon = "https://monster-researcher.vercel.app/assets/icons/pwa-512.png"
-          for dst in ("index.png", "index.icon.png", "index.apple-touch-icon.png"):
-              subprocess.run(["curl", "-fL", "-o", dst, icon], check=True)
-              print(dst, os.path.getsize(dst))
+          icon = "https://monster-researcher.vercel.app/assets/icons/monsters.webp"
+          subprocess.run(["curl", "-fL", "-o", "/tmp/icon.webp", icon], check=True)
+          try:
+              from PIL import Image
+              im = Image.open("/tmp/icon.webp").convert("RGBA")
+              for dst, size in (("index.png", 512), ("index.icon.png", 512), ("index.apple-touch-icon.png", 180)):
+                  im.resize((size, size)).save(dst)
+                  print(dst, os.path.getsize(dst))
+          except Exception as e:
+              print("konversi ikon gagal, salin apa adanya", e)
+              data = open("/tmp/icon.webp", "rb").read()
+              for dst in ("index.png", "index.icon.png", "index.apple-touch-icon.png"):
+                  open(dst, "wb").write(data)
           manifest = {"name": "Monster Researcher RPG", "short_name": "Monster Researcher RPG", "description": "", "start_url": "./index.html", "display": "standalone", "orientation": "any", "background_color": "#000000", "theme_color": "#000000", "icons": [{"src": "index.icon.png", "sizes": "512x512", "type": "image/png"}]}
           open("index.manifest.json", "w").write(json.dumps(manifest, indent=2))
           open(".nojekyll", "w").write("")
