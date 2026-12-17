@@ -28,7 +28,7 @@ jobs:
               print(name, size)
               assert size > 0 or name == ".nojekyll", name
           html = open("index.html", "rb").read()
-          assert b"Monster Researcher RPG" in html
+          assert b"Aetheria" in html
           for name in ("index.wasm", "index.pck"):
               pattern = rb'"' + re.escape(name.encode()) + rb'":\s*(\d+)'
               expected = int(re.search(pattern, html).group(1))
